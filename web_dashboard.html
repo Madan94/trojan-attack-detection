@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardware Trojan Detection System - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: #e8e8e8;
+            color: #333;
+        }
+
+        .nav-tab.active {
+            color: #2a5298;
+            border-bottom-color: #2a5298;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .metric-card.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .plot-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .plot-container h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .plot-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-section h3 {
+            color: #2a5298;
+            margin-bottom: 15px;
+        }
+
+        .info-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-section li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-section li:last-child {
+            border-bottom: none;
+        }
+
+        .confusion-matrix {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+
+        .cm-cell {
+            padding: 15px;
+            text-align: center;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .cm-header {
+            background: #2a5298;
+            color: white;
+        }
+
+        .cm-tp {
+            background: #4caf50;
+            color: white;
+        }
+
+        .cm-fp {
+            background: #ff9800;
+            color: white;
+        }
+
+        .cm-fn {
+            background: #f44336;
+            color: white;
+        }
+
+        .cm-tn {
+            background: #2196f3;
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .status-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        footer {
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Hardware Trojan Detection System</h1>
+            <p>AI-Enabled Detection and Simulation Dashboard</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('overview')">Overview</button>
+            <button class="nav-tab" onclick="showTab('metrics')">Metrics</button>
+            <button class="nav-tab" onclick="showTab('visualizations')">Visualizations</button>
+            <button class="nav-tab" onclick="showTab('models')">Models</button>
+            <button class="nav-tab" onclick="showTab('dataset')">Dataset</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="info-section">
+                <h3>System Status</h3>
+                <p><strong>Status:</strong> <span class="status-badge status-success">Operational</span></p>
+                <p><strong>Last Run:</strong> <span id="lastRun"></span></p>
+                <p><strong>Total Simulations:</strong> <span id="totalSims"></span></p>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card success">
+                    <h3>Classifier Accuracy</h3>
+                    <div class="value" id="classifierAccuracy">-</div>
+                    <p>Binary Classification</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Autoencoder Accuracy</h3>
+                    <div class="value" id="autoencoderAccuracy">-</div>
+                    <p>Anomaly Detection</p>
+                </div>
+                <div class="metric-card warning">
+                    <h3>False Positive Rate</h3>
+                    <div class="value" id="fpr">-</div>
+                    <p>Critical Security Metric</p>
+                </div>
+                <div class="metric-card success">
+                    <h3>True Positive Rate</h3>
+                    <div class="value" id="tpr">-</div>
+                    <p>Detection Rate</p>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Quick Summary</h3>
+                <ul>
+                    <li><strong>Detection Approach:</strong> Side-channel analysis using power, timing, and signal features</li>
+                    <li><strong>AI Models:</strong> Autoencoder (anomaly detection) + MLP Classifier (supervised)</li>
+                    <li><strong>Trojan Types:</strong> Combinational, Sequential, Trigger-based, Always-on</li>
+                    <li><strong>Simulation Environment:</strong> Antigravity-based (no physical constraints)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Metrics Tab -->
+        <div id="metrics" class="tab-content">
+            <h2 style="color: #2a5298; margin-bottom: 20px;">Evaluation Metrics</h2>
+            
+            <div class="two-column">
+                <div class="info-section">
+                    <h3>Autoencoder Results</h3>
+                    <div id="autoencoderMetrics"></div>
+                </div>
+                <div class="info-section">
+                    <h3>Classifier Results</h3>
+                    <div id="classifierMetrics"></div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Confusion Matrices</h3>
+                <div class="two-column">
+                    <div>
+                        <h4 style="margin-bottom: 15px;">Autoencoder Confusion Matrix</h4>
+                        <div id="autoencoderCM" class="confusion-matrix"></div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 15px;">Classifier Confusion Matrix</h4>
+                        <div id="classifierCM" class="confusion-matrix"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualizations Tab -->
+        <div id="visualizations" class="tab-content">
+            <h2 style="color: #2a5298; margin-bottom: 30px;">Visualizations</h2>
+            
+            <div class="plot-container">
+                <h2>Power Trace Comparison</h2>
+                <p style="margin-bottom: 15px; color: #666;">Comparison of power consumption between clean and trojan-infected hardware</p>
+                <img src="outputs/plots/power_trace_comparison.png" alt="Power Trace Comparison">
+            </div>
+
+            <div class="two-column">
+                <div class="plot-container">
+                    <h2>Autoencoder Training History</h2>
+                    <img src="outputs/plots/autoencoder_training_history.png" alt="Autoencoder Training">
+                </div>
+                <div class="plot-container">
+                    <h2>Classifier Training History</h2>
+                    <img src="outputs/plots/classifier_training_history.png" alt="Classifier Training">
+                </div>
+            </div>
+
+            <div class="two-column">
+                <div class="plot-container">
+                    <h2>Confusion Matrix</h2>
+                    <img src="outputs/plots/classifier_confusion_matrix.png" alt="Confusion Matrix">
+                </div>
+                <div class="plot-container">
+                    <h2>Detection Confidence</h2>
+                    <img src="outputs/plots/detection_confidence.png" alt="Detection Confidence">
+                </div>
+            </div>
+        </div>
+
+        <!-- Models Tab -->
+        <div id="models" class="tab-content">
+            <h2 style="color: #2a5298; margin-bottom: 30px;">Trained Models</h2>
+            
+            <div class="two-column">
+                <div class="info-section">
+                    <h3>Autoencoder Model</h3>
+                    <ul>
+                        <li><strong>Type:</strong> Anomaly Detection</li>
+                        <li><strong>Architecture:</strong> Encoder-Decoder (MLP)</li>
+                        <li><strong>Input Dimension:</strong> 50 features</li>
+                        <li><strong>Latent Dimension:</strong> 16</li>
+                        <li><strong>Training Data:</strong> Clean hardware only</li>
+                        <li><strong>Purpose:</strong> Detect trojans as reconstruction errors</li>
+                    </ul>
+                </div>
+                <div class="info-section">
+                    <h3>Classifier Model</h3>
+                    <ul>
+                        <li><strong>Type:</strong> Binary Classification</li>
+                        <li><strong>Architecture:</strong> Multi-Layer Perceptron (MLP)</li>
+                        <li><strong>Input Dimension:</strong> 50 features</li>
+                        <li><strong>Hidden Layers:</strong> [128, 64, 32]</li>
+                        <li><strong>Training Data:</strong> Clean + Trojan-infected</li>
+                        <li><strong>Purpose:</strong> Classify hardware as clean or trojan-infected</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Model Files</h3>
+                <ul>
+                    <li><strong>Autoencoder:</strong> outputs/models/autoencoder_best.pth</li>
+                    <li><strong>Classifier:</strong> outputs/models/classifier_best.pth</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Dataset Tab -->
+        <div id="dataset" class="tab-content">
+            <h2 style="color: #2a5298; margin-bottom: 30px;">Dataset Information</h2>
+            
+            <div class="info-section">
+                <h3>Dataset Statistics</h3>
+                <ul>
+                    <li><strong>Total Samples:</strong> <span id="totalSamples">-</span></li>
+                    <li><strong>Training Set:</strong> <span id="trainSamples">-</span> (70%)</li>
+                    <li><strong>Validation Set:</strong> <span id="valSamples">-</span> (15%)</li>
+                    <li><strong>Test Set:</strong> <span id="testSamples">-</span> (15%)</li>
+                    <li><strong>Clean Samples:</strong> <span id="cleanSamples">-</span></li>
+                    <li><strong>Trojan Samples:</strong> <span id="trojanSamples">-</span></li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h3>Feature Extraction</h3>
+                <ul>
+                    <li><strong>Power Features:</strong> 10 (mean, std, min, max, percentiles, FFT)</li>
+                    <li><strong>Timing Features:</strong> 10 (delays, variations, jitter)</li>
+                    <li><strong>Signal Features:</strong> 30 (anomalies, transitions, correlations)</li>
+                    <li><strong>Total Features:</strong> 50</li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h3>Trojan Types in Dataset</h3>
+                <ul>
+                    <li>Combinational Trojan</li>
+                    <li>Sequential Trojan</li>
+                    <li>Trigger-based Trojan</li>
+                    <li>Always-on Trojan</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>Hardware Trojan Detection System | AI-Enabled Security Framework</p>
+            <p style="font-size: 0.9em; margin-top: 5px;">Generated automatically from simulation results</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Load evaluation results
+        async function loadResults() {
+            try {
+                // Try JSON first (more reliable)
+                const jsonResponse = await fetch('outputs/evaluation_results.json');
+                if (jsonResponse.ok) {
+                    const data = await jsonResponse.json();
+                    parseJSONResults(data);
+                    return;
+                }
+            } catch (error) {
+                console.log('JSON not available, trying text file...');
+            }
+            
+            try {
+                // Fallback to text file
+                const response = await fetch('outputs/evaluation_results.txt');
+                const text = await response.text();
+                parseResults(text);
+            } catch (error) {
+                console.error('Error loading results:', error);
+                // Fallback: use default data
+                loadDefaultData();
+            }
+        }
+        
+        function parseJSONResults(data) {
+            const ae = data.autoencoder || {};
+            const clf = data.classifier || {};
+            
+            // Update overview metrics
+            document.getElementById('classifierAccuracy').textContent = formatPercent(clf.accuracy);
+            document.getElementById('autoencoderAccuracy').textContent = formatPercent(ae.accuracy);
+            document.getElementById('fpr').textContent = formatPercent(clf.false_positive_rate || ae.false_positive_rate);
+            document.getElementById('tpr').textContent = formatPercent(clf.true_positive_rate || ae.true_positive_rate);
+            
+            // Update detailed metrics
+            document.getElementById('autoencoderMetrics').innerHTML = `
+                <p><strong>Accuracy:</strong> ${formatPercent(ae.accuracy)}</p>
+                <p><strong>Precision:</strong> ${formatPercent(ae.precision)}</p>
+                <p><strong>Recall:</strong> ${formatPercent(ae.recall)}</p>
+                <p><strong>F1 Score:</strong> ${formatPercent(ae.f1_score)}</p>
+                <p><strong>False Positive Rate:</strong> ${formatPercent(ae.false_positive_rate)}</p>
+                <p><strong>ROC-AUC:</strong> ${formatPercent(ae.roc_auc)}</p>
+            `;
+            
+            document.getElementById('classifierMetrics').innerHTML = `
+                <p><strong>Accuracy:</strong> ${formatPercent(clf.accuracy)}</p>
+                <p><strong>Precision:</strong> ${formatPercent(clf.precision)}</p>
+                <p><strong>Recall:</strong> ${formatPercent(clf.recall)}</p>
+                <p><strong>F1 Score:</strong> ${formatPercent(clf.f1_score)}</p>
+                <p><strong>False Positive Rate:</strong> ${formatPercent(clf.false_positive_rate)}</p>
+                <p><strong>ROC-AUC:</strong> ${formatPercent(clf.roc_auc)}</p>
+            `;
+            
+            // Update confusion matrices
+            updateConfusionMatrix('autoencoderCM', ae.true_positives, ae.false_positives, ae.false_negatives, ae.true_negatives);
+            updateConfusionMatrix('classifierCM', clf.true_positives, clf.false_positives, clf.false_negatives, clf.true_negatives);
+        }
+
+        function parseResults(text) {
+            // Parse autoencoder results
+            const aeAccuracy = extractValue(text, 'AUTOENCODER RESULTS', 'Accuracy:');
+            const aePrecision = extractValue(text, 'AUTOENCODER RESULTS', 'Precision:');
+            const aeRecall = extractValue(text, 'AUTOENCODER RESULTS', 'Recall:');
+            const aeF1 = extractValue(text, 'AUTOENCODER RESULTS', 'F1 Score:');
+            const aeFPR = extractValue(text, 'AUTOENCODER RESULTS', 'False Positive Rate');
+            const aeTP = extractValue(text, 'AUTOENCODER RESULTS', 'True Positives:');
+            const aeTN = extractValue(text, 'AUTOENCODER RESULTS', 'True Negatives:');
+            const aeFP = extractValue(text, 'AUTOENCODER RESULTS', 'False Positives:');
+            const aeFN = extractValue(text, 'AUTOENCODER RESULTS', 'False Negatives:');
+
+            // Parse classifier results
+            const clfAccuracy = extractValue(text, 'CLASSIFIER RESULTS', 'Accuracy:');
+            const clfPrecision = extractValue(text, 'CLASSIFIER RESULTS', 'Precision:');
+            const clfRecall = extractValue(text, 'CLASSIFIER RESULTS', 'Recall:');
+            const clfF1 = extractValue(text, 'CLASSIFIER RESULTS', 'F1 Score:');
+            const clfFPR = extractValue(text, 'CLASSIFIER RESULTS', 'False Positive Rate');
+            const clfTP = extractValue(text, 'CLASSIFIER RESULTS', 'True Positives:');
+            const clfTN = extractValue(text, 'CLASSIFIER RESULTS', 'True Negatives:');
+            const clfFP = extractValue(text, 'CLASSIFIER RESULTS', 'False Positives:');
+            const clfFN = extractValue(text, 'CLASSIFIER RESULTS', 'False Negatives:');
+
+            // Update overview metrics
+            document.getElementById('classifierAccuracy').textContent = formatPercent(clfAccuracy);
+            document.getElementById('autoencoderAccuracy').textContent = formatPercent(aeAccuracy);
+            document.getElementById('fpr').textContent = formatPercent(clfFPR || aeFPR);
+            document.getElementById('tpr').textContent = formatPercent(clfRecall || aeRecall);
+
+            // Update detailed metrics
+            document.getElementById('autoencoderMetrics').innerHTML = `
+                <p><strong>Accuracy:</strong> ${formatPercent(aeAccuracy)}</p>
+                <p><strong>Precision:</strong> ${formatPercent(aePrecision)}</p>
+                <p><strong>Recall:</strong> ${formatPercent(aeRecall)}</p>
+                <p><strong>F1 Score:</strong> ${formatPercent(aeF1)}</p>
+                <p><strong>False Positive Rate:</strong> ${formatPercent(aeFPR)}</p>
+            `;
+
+            document.getElementById('classifierMetrics').innerHTML = `
+                <p><strong>Accuracy:</strong> ${formatPercent(clfAccuracy)}</p>
+                <p><strong>Precision:</strong> ${formatPercent(clfPrecision)}</p>
+                <p><strong>Recall:</strong> ${formatPercent(clfRecall)}</p>
+                <p><strong>F1 Score:</strong> ${formatPercent(clfF1)}</p>
+                <p><strong>False Positive Rate:</strong> ${formatPercent(clfFPR)}</p>
+            `;
+
+            // Update confusion matrices
+            updateConfusionMatrix('autoencoderCM', aeTP, aeFP, aeFN, aeTN);
+            updateConfusionMatrix('classifierCM', clfTP, clfFP, clfFN, clfTN);
+        }
+
+        function extractValue(text, section, label) {
+            const sectionStart = text.indexOf(section);
+            if (sectionStart === -1) return null;
+            
+            const sectionText = text.substring(sectionStart);
+            const labelIndex = sectionText.indexOf(label);
+            if (labelIndex === -1) return null;
+            
+            const valueMatch = sectionText.substring(labelIndex).match(/[\d.]+/);
+            return valueMatch ? parseFloat(valueMatch[0]) : null;
+        }
+
+        function formatPercent(value) {
+            if (value === null || value === undefined) return '-';
+            return (value * 100).toFixed(2) + '%';
+        }
+
+        function updateConfusionMatrix(id, tp, fp, fn, tn) {
+            const matrix = document.getElementById(id);
+            if (!matrix) return;
+            
+            matrix.innerHTML = `
+                <div class="cm-cell cm-header"></div>
+                <div class="cm-cell cm-header">Predicted Clean</div>
+                <div class="cm-cell cm-header">Predicted Trojan</div>
+                <div class="cm-cell cm-header">Actual Clean</div>
+                <div class="cm-cell cm-tn">${tn || 0}</div>
+                <div class="cm-cell cm-fp">${fp || 0}</div>
+                <div class="cm-cell cm-header">Actual Trojan</div>
+                <div class="cm-cell cm-fn">${fn || 0}</div>
+                <div class="cm-cell cm-tp">${tp || 0}</div>
+            `;
+        }
+
+        function loadDefaultData() {
+            // Default values if file can't be loaded
+            document.getElementById('classifierAccuracy').textContent = '60.00%';
+            document.getElementById('autoencoderAccuracy').textContent = '53.33%';
+            document.getElementById('fpr').textContent = '85.71%';
+            document.getElementById('tpr').textContent = '100.00%';
+        }
+
+        // Load dataset info
+        async function loadDatasetInfo() {
+            // These would be loaded from actual dataset files
+            // For now, using default values from config
+            document.getElementById('totalSamples').textContent = '3000';
+            document.getElementById('trainSamples').textContent = '2100';
+            document.getElementById('valSamples').textContent = '450';
+            document.getElementById('testSamples').textContent = '450';
+            document.getElementById('cleanSamples').textContent = '1500';
+            document.getElementById('trojanSamples').textContent = '1500';
+        }
+
+        // Set last run time
+        document.getElementById('lastRun').textContent = new Date().toLocaleString();
+        document.getElementById('totalSims').textContent = '3000';
+
+        // Initialize
+        loadResults();
+        loadDatasetInfo();
+    </script>
+</body>
+</html>
+

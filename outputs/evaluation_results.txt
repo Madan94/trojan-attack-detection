@@ -1,0 +1,65 @@
+HARDWARE TROJAN DETECTION - EVALUATION RESULTS
+============================================================
+
+AUTOENCODER RESULTS:
+------------------------------------------------------------
+============================================================
+HARDWARE TROJAN DETECTION METRICS
+============================================================
+
+Classification Performance:
+  Accuracy:        0.4947
+  Precision:       0.4926
+  Recall:          1.0000
+  F1 Score:        0.6601
+  ROC-AUC:         0.5257
+
+Security-Critical Metrics:
+  True Positive Rate (TPR):  1.0000
+  False Positive Rate (FPR): 0.9921 ⚠️
+  True Negative Rate (TNR):  0.0079
+  False Negative Rate (FNR): 0.0000
+
+Confusion Matrix Breakdown:
+  True Positives:  368
+  True Negatives:  3
+  False Positives: 379
+  False Negatives: 0
+
+============================================================
+⚠️  False Positive Rate (FPR) is critical for production security.
+   Low FPR minimizes false alarms in operational systems.
+============================================================
+
+
+CLASSIFIER RESULTS:
+------------------------------------------------------------
+============================================================
+HARDWARE TROJAN DETECTION METRICS
+============================================================
+
+Classification Performance:
+  Accuracy:        0.5080
+  Precision:       0.4964
+  Recall:          0.1875
+  F1 Score:        0.2722
+  ROC-AUC:         0.5060
+
+Security-Critical Metrics:
+  True Positive Rate (TPR):  0.1875
+  False Positive Rate (FPR): 0.1832 ⚠️
+  True Negative Rate (TNR):  0.8168
+  False Negative Rate (FNR): 0.8125
+
+Confusion Matrix Breakdown:
+  True Positives:  69
+  True Negatives:  312
+  False Positives: 70
+  False Negatives: 299
+
+============================================================
+⚠️  False Positive Rate (FPR) is critical for production security.
+   Low FPR minimizes false alarms in operational systems.
+============================================================
+
+
